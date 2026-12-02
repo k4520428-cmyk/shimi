@@ -233,11 +233,12 @@ const CONFIG = {
         ],
       },
       {
-        name: 'JobMedley 看護求人',
-        ctaLines: ['JobMedley', '看護求人'],
-        operator: '株式会社メドレー',
+        name: 'ジョブメドレー（看護師向け）',
+        ctaLines: ['ジョブメドレー', '（看護師向け）'],
+        nameLines: ['ジョブメドレー', '（看護師向け）'],
+        operator: 'MEDLEY, INC.',
         // ★公式LPにASP(macbee)のUTMが付いたURL(ASPのクリック計測用リンクかは未確認)。pixelなし。ASP承認・確認後にS-02で広告リンクへ差し替える
-        url: 'https://job-medley.com/lp/ans/18011/sp/?utm_source=macbee&utm_medium=cpa&utm_campaign=ans_macbee&hc_uus=2c491dce-3fff-4ce7-9134-b3fa153204ef',
+        url: 'https://job-medley.com/lp/ans/18011/sp/?utm_source=macbee&utm_medium=cpa&utm_campaign=ans_macbee',
         summary: '看護師・准看護師が、求人を探したり転職の相談をしたりできる、ジョブメドレーの看護師向けサービスです。',
         points: [
           '正職員・契約職員・パート・バイト・業務委託など、希望の働き方を選んで登録できます。',
