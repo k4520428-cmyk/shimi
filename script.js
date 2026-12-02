@@ -233,9 +233,7 @@ const CONFIG = {
         ],
       },
       {
-        name: 'ジョブメドレー（看護師向け）',
-        ctaLines: ['ジョブメドレー', '（看護師向け）'],
-        nameLines: ['ジョブメドレー', '（看護師向け）'],
+        name: 'ジョブメドレー',
         operator: 'MEDLEY, INC.',
         // ★公式LPにASP(macbee)のUTMが付いたURL(ASPのクリック計測用リンクかは未確認)。pixelなし。ASP承認・確認後にS-02で広告リンクへ差し替える
         url: 'https://job-medley.com/lp/ans/18011/sp/?utm_source=macbee&utm_medium=cpa&utm_campaign=ans_macbee',
