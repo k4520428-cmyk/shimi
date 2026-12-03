@@ -25,31 +25,9 @@
 // 旧URL(github.io/shimi/...)から新URL(hiraqu.jp)へ転送する。クエリ(UTM)とハッシュはそのまま引き継ぐ。
 (function () {
   var NEW_ORIGIN = 'https://hiraqu.jp';
-  var GA_ID = 'G-GWSFYFZCS5';
-  var MAX_WAIT_MS = 600; // GA4の送信を待つ上限
   var path = location.pathname.replace(/^\/shimi(?=\/|$)/, '');
   if (path === '' || path === '/index.html') path = '/';
-  var target = NEW_ORIGIN + path + location.search + location.hash;
-  var done = false;
-  function go() {
-    if (done) return;
-    done = true;
-    location.replace(target);
-  }
-  setTimeout(go, MAX_WAIT_MS);
-  try {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    gtag('js', new Date());
-    // page_location に元のURL(UTMつき)を入れる
-    gtag('config', GA_ID, { page_location: location.href, transport_type: 'beacon' });
-    gtag('event', 'legacy_redirect', { event_callback: go, event_timeout: MAX_WAIT_MS });
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
-    s.onerror = go;
-    document.head.appendChild(s);
-  } catch (e) { go(); }
+  location.replace(NEW_ORIGIN + path + location.search + location.hash);
 })();
 </script>
 </head>
