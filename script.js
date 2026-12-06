@@ -61,7 +61,6 @@ const CONFIG = {
   // 結果画面「資格を活かせる仕事」の見出し・説明({job} は職種名に置き換わります)
   jobsHeading: '{job}の資格を活かせる、あなた向きの仕事',
   jobsLead: 'あなたの志向と相性がよい、{job}の国家資格を活かせる仕事の例です。職種名だけで決めず、実際の業務内容や働き方も確かめてみてください。',
-  subJobsHeading: 'こちらも相性がよい仕事',
 
   // 結果画面「おすすめサービス」の見出し・説明({job} は職種名に置き換わります)
   servicesHeading: '{job}におすすめの転職サービス',
@@ -916,7 +915,6 @@ function buildServiceCard(service) {
 function showResult() {
   const { type, subType, job, scores, maxScores } = calculateResult();
   const result = RESULTS[type];
-  const sub = RESULTS[subType];
   const services = CONFIG.services[job];
   const vars = { job: CONFIG.jobs[job] };
   Object.assign(tracking, { job, type, subType });
@@ -948,13 +946,6 @@ function showResult() {
   $('result-jobs-heading').textContent = fillText(CONFIG.jobsHeading, vars);
   $('result-jobs-lead').textContent = fillText(CONFIG.jobsLead, vars);
   $('result-jobs').replaceChildren(...result.jobs[job].map(buildJobCard));
-
-  // 2番目に強い志向のタイプから、重複しない仕事を2つ
-  const mainTitles = new Set(result.jobs[job].map((item) => item.title));
-  const subJobs = sub.jobs[job].filter((item) => !mainTitles.has(item.title)).slice(0, 2);
-  $('result-subjobs-heading').textContent =
-    `${CONFIG.subJobsHeading}(${CONFIG.traits[subType]}から)`;
-  $('result-subjobs').replaceChildren(...subJobs.map(buildJobCard));
 
   // ⑤ おすすめサービス(職種ごと)
   $('result-services-heading').textContent = fillText(CONFIG.servicesHeading, vars);
