@@ -194,7 +194,8 @@ const CONFIG = {
       {
         name: 'ファルマスタッフ',
         operator: '株式会社メディカルリソース(日本調剤グループ)',
-        url: 'https://www.38-8931.com/',
+        url: 'https://px.a8.net/svt/ejp?a8mat=4BIH3C+ETGK7E+276A+5ZEMQ',
+        pixel: 'https://www11.a8.net/0.gif?a8mat=4BIH3C+ETGK7E+276A+5ZEMQ',
         summary: '調剤薬局を運営する日本調剤グループの、薬剤師専門の求人・転職支援サービスです。',
         points: [
           '全国に支店があり、支店での相談のほか、電話・メール・Webでも相談できます。',
