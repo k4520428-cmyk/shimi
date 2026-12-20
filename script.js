@@ -664,6 +664,7 @@ function loadAnalytics() {
 //   diagnosis_start    : 「診断をはじめる」を押した
 //   question_view      : 各質問を表示した(どこで離脱したかを見るため)
 //   diagnosis_complete : 結果画面を表示した
+//   service_view       : 結果画面の「おすすめの転職サービス」欄が画面に入った(診断1回につき1度)
 //   service_click      : おすすめサービスのボタンを押した
 //   share_click        : 「結果をXでシェアする」を押した
 //   diagnosis_retry    : 「もう一度診断する」を押した
@@ -675,6 +676,26 @@ function track(eventName, params = {}) {
 
 // いまの診断結果(イベントに付ける情報)
 const tracking = { job: '', type: '', subType: '' };
+
+// サービス欄が画面に入ったら1度だけ service_view を送る(IntersectionObserver がない環境では送らない)
+let serviceViewObserver = null;
+function stopServiceViewWatch() {
+  if (serviceViewObserver) {
+    serviceViewObserver.disconnect();
+    serviceViewObserver = null;
+  }
+}
+function watchServiceView() {
+  stopServiceViewWatch();
+  const target = $('result-services');
+  if (!target || typeof window.IntersectionObserver !== 'function') return;
+  serviceViewObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    stopServiceViewWatch();
+    track('service_view', { job: tracking.job, result_type: tracking.type });
+  });
+  serviceViewObserver.observe(target);
+}
 
 /* ---------- B-4. 質問画面 ---------- */
 
@@ -968,6 +989,7 @@ function showResult() {
 
   showScreen('result');
   track('diagnosis_complete', { job, result_type: type, result_sub_type: subType });
+  watchServiceView();
 }
 
 /* ---------- B-7. 開始・リセット ---------- */
@@ -983,6 +1005,7 @@ function startDiagnosis() {
 }
 
 function restart() {
+  stopServiceViewWatch();
   track('diagnosis_retry', { job: tracking.job, result_type: tracking.type });
   state.current = 0;
   state.answers = [];
