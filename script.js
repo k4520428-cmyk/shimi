@@ -162,7 +162,7 @@ const CONFIG = {
     pharmacist: [
       {
         name: 'ファーマキャリア(正社員)',
-        ctaLines: ['ファーマキャリア', '(正社員)'],
+        ctaLines: ['ファーマキャリア'],
         nameLines: ['ファーマキャリア', '(正社員)'],
         operator: 'エニーキャリア株式会社',
         url: 'https://h.accesstrade.net/sp/cc?rk=0100q2hz00p2q1',
