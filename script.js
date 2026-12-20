@@ -192,7 +192,7 @@ const CONFIG = {
       },
       {
         name: 'アポプラス薬剤師',
-        ctaLines: ['アポプラス', '薬剤師'],
+        ctaLines: ['アポプラス薬剤師'],
         operator: 'アポプラスキャリア株式会社',
         url: 'https://px.a8.net/svt/ejp?a8mat=4BGOWO+1PX8BM+52EE+5YJRM',
         pixel: 'https://www18.a8.net/0.gif?a8mat=4BGOWO+1PX8BM+52EE+5YJRM',
