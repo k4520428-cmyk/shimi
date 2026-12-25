@@ -692,6 +692,20 @@ a {
   transform: translateX(3px);
 }
 
+/* ASPの公式バナー(画像は拡大縮小しない) */
+.service-card__banner {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.service-card__banner a {
+  display: inline-block;
+}
+
+.service-card__banner img {
+  display: block;
+}
+
 .cta__note {
   margin-top: 10px;
   font-size: 13px;
