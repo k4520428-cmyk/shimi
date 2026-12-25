@@ -113,6 +113,7 @@ const CONFIG = {
   //   name     : サービス名
   //   operator : 運営会社
   //   url      : リンク先(★現在は公式サイトのトップです。アフィリエイトリンクに差し替えてください)
+  //   adCode   : ASPの公式広告コード(任意。指定すると自作ボタンの代わりに表示し、url・pixel は使わない)
   //   summary  : 一言での紹介
   //   points   : 特徴(公式サイトに書かれている内容だけを書く。数値は変わりやすいので入れない)
   // ---------------------------------------------------------
@@ -162,11 +163,10 @@ const CONFIG = {
     pharmacist: [
       {
         name: 'ファーマキャリア(正社員)',
-        ctaLines: ['ファーマキャリア'],
         nameLines: ['ファーマキャリア', '(正社員)'],
         operator: 'エニーキャリア株式会社',
-        url: 'https://h.accesstrade.net/sp/cc?rk=0100q2hz00p2q1',
-        pixel: 'https://h.accesstrade.net/sp/rr?rk=0100q2hz00p2q1',
+        // ★アクセストレードの公式テキスト広告コード。改変は禁止のため、1文字も変えない(url・pixel は使わない。計測用画像はコード内にある)
+        adCode: '<a href="https://h.accesstrade.net/sp/cc?rk=0100q2hz00p2q1" rel="nofollow" referrerpolicy="no-referrer-when-downgrade">薬剤師の転職サービス【ファーマキャリア】<img src="https://h.accesstrade.net/sp/rr?rk=0100q2hz00p2q1" width="1" height="1" border="0" alt=""></a>',
         summary: '薬剤師専門の転職支援サービスで、希望に合った求人を提案してもらえます。',
         points: [
           '大手で実績を上げてきたトップコンサルタントを中心に、一人ひとりにあった求人を提案し、内定まで導いてくれます。',
@@ -875,17 +875,51 @@ function buildServiceCard(service) {
   renderList(list, service.points, vars);
   card.append(list);
 
-  const link = createEl('a', 'btn btn--cta');
-  link.href = service.url;
-  link.target = '_blank';
-  link.rel = 'noopener sponsored';
-  link.addEventListener('click', () => {
+  const trackClick = () => {
     track('service_click', {
       service_name: service.name,
       job: tracking.job,
       result_type: tracking.type,
     });
+  };
+  card.append(service.adCode ? buildAdCode(service, trackClick) : buildCtaButton(service, vars, trackClick));
+  // アフィリエイト計測用の1x1画像(service.pixel がある場合のみ)
+  if (service.pixel) {
+    const pixel = createEl('img');
+    pixel.src = service.pixel;
+    pixel.width = 1;
+    pixel.height = 1;
+    pixel.alt = '';
+    pixel.setAttribute('aria-hidden', 'true');
+    pixel.style.border = '0';
+    card.append(pixel);
+  }
+
+  card.append(createEl('p', 'cta__note', CONFIG.ctaNote));
+  return card;
+}
+
+// 公式広告コード。コードはそのまま入れ、a タグには target と rel(sponsored noopener)だけを足す。
+// クリックの計測は親要素で拾う。
+function buildAdCode(service, trackClick) {
+  const box = createEl('div', 'service-card__ad');
+  box.innerHTML = service.adCode;
+  const link = box.querySelector('a');
+  link.target = '_blank';
+  link.relList.add('sponsored', 'noopener');
+  box.addEventListener('click', (event) => {
+    if (event.target.closest('a')) trackClick();
   });
+  return box;
+}
+
+// 自作のCTAボタン
+function buildCtaButton(service, vars, trackClick) {
+  const link = createEl('a', 'btn btn--cta');
+  link.href = service.url;
+  link.target = '_blank';
+  link.rel = 'noopener sponsored';
+  link.addEventListener('click', trackClick);
   // 「サービス名に」と「無料登録する」を途中で切れない塊にして、折り返し位置をそこに限定する
   const label = createEl('span', 'btn__label');
   const fullLabel = fillText(CONFIG.ctaButtonLabel, vars);
@@ -909,21 +943,7 @@ function buildServiceCard(service) {
   const arrow = createEl('span', 'btn__arrow', '→');
   arrow.setAttribute('aria-hidden', 'true');
   link.append(arrow);
-  card.append(link);
-  // アフィリエイト計測用の1x1画像(service.pixel がある場合のみ)
-  if (service.pixel) {
-    const pixel = createEl('img');
-    pixel.src = service.pixel;
-    pixel.width = 1;
-    pixel.height = 1;
-    pixel.alt = '';
-    pixel.setAttribute('aria-hidden', 'true');
-    pixel.style.border = '0';
-    card.append(pixel);
-  }
-
-  card.append(createEl('p', 'cta__note', CONFIG.ctaNote));
-  return card;
+  return link;
 }
 
 // 結果を表示する

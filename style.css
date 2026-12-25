@@ -692,6 +692,16 @@ a {
   transform: translateX(3px);
 }
 
+/* ASPの公式テキスト広告(普通の文字リンクのまま、大きさと位置だけ親側で整える) */
+.service-card__ad {
+  margin-top: 18px;
+  padding: 8px 0;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .cta__note {
   margin-top: 10px;
   font-size: 13px;
