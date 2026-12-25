@@ -827,25 +827,6 @@ a {
   margin-top: 14px;
 }
 
-/* 気をつけたいこと */
-.watch {
-  margin-top: 18px;
-  padding: 14px 16px;
-  background: var(--color-pink-light);
-  border-radius: var(--radius-md);
-}
-
-.watch__label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-cta);
-}
-
-.watch__text {
-  margin-top: 4px;
-  font-size: 15px;
-}
-
 /* 資格を活かせる仕事 */
 .job-list {
   display: grid;
