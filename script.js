@@ -176,6 +176,8 @@ const CONFIG = {
         name: 'ファルマスタッフ',
         operator: '株式会社メディカルリソース(日本調剤グループ)',
         // ★A8.netの「自由テキスト」広告コード。書き換えてよいのはリンクの文言だけ(url・pixel は使わない。計測用画像はコード内にある)
+        // A8の素材は a タグにも何も足さず、そのまま表示する(同じタブで開く)
+        adCodeAsIs: true,
         adCode: '<a href="https://px.a8.net/svt/ejp?a8mat=4BIH3C+ETGK7E+276A+5ZEMQ" rel="nofollow">薬剤師の転職サービス【ファルマスタッフ】</a>\n<img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIH3C+ETGK7E+276A+5ZEMQ" alt="">',
         summary: '調剤薬局を運営する日本調剤グループの、薬剤師専門の求人・転職支援サービスです。',
         points: [
@@ -190,6 +192,8 @@ const CONFIG = {
         name: 'アポプラス薬剤師',
         operator: 'アポプラスキャリア株式会社',
         // ★A8.netの公式テキスト素材。文言も含めて1文字も変えない(url・pixel は使わない。計測用画像はコード内にある)
+        // A8の素材は a タグにも何も足さず、そのまま表示する(同じタブで開く)
+        adCodeAsIs: true,
         adCode: '<a href="https://px.a8.net/svt/ejp?a8mat=4BGOWO+1PX8BM+52EE+60H7M" rel="nofollow">アポプラス薬剤師</a>\n<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BGOWO+1PX8BM+52EE+60H7M" alt="">',
         summary: '薬剤師の資格を持つ人の正社員転職を支援する、全国対応の転職サポートサービスです。',
         points: [
@@ -894,14 +898,16 @@ function buildServiceCard(service) {
   return card;
 }
 
-// 公式広告コード。コードはそのまま入れ、a タグには target と rel(sponsored noopener)だけを足す。
+// 公式広告コード。コードはそのまま入れる。adCodeAsIs でなければ、a タグに target と rel(sponsored noopener)だけを足す。
 // クリックの計測は親要素で拾う。
 function buildAdCode(service, trackClick) {
   const box = createEl('div', 'service-card__ad');
   box.innerHTML = service.adCode;
-  const link = box.querySelector('a');
-  link.target = '_blank';
-  link.relList.add('sponsored', 'noopener');
+  if (!service.adCodeAsIs) {
+    const link = box.querySelector('a');
+    link.target = '_blank';
+    link.relList.add('sponsored', 'noopener');
+  }
   return finishLinkBox(box, trackClick);
 }
 
