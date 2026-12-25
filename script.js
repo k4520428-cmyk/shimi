@@ -122,8 +122,8 @@ const CONFIG = {
       {
         name: 'ドクターキャスト',
         operator: '株式会社メディカルキャスト',
-        url: 'https://h.accesstrade.net/sp/cc?rk=0100923h00p2q1',
-        pixel: 'https://h.accesstrade.net/sp/rr?rk=0100923h00p2q1',
+        // ★アクセストレードの公式テキスト広告コード。改変は禁止のため、1文字も変えない(url・pixel は使わない。計測用画像はコード内にある)
+        adCode: '<a href="https://h.accesstrade.net/sp/cc?rk=0100923h00p2q1" rel="nofollow" referrerpolicy="no-referrer-when-downgrade">ドクターキャスト<img src="https://h.accesstrade.net/sp/rr?rk=0100923h00p2q1" width="1" height="1" border="0" alt=""></a>',
         summary: '医師の転職・求人・募集を扱う、医師向けの求人サイトです。',
         points: [
           '医師登録をすると、求人を紹介してもらえます。',
