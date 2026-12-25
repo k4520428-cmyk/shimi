@@ -692,18 +692,14 @@ a {
   transform: translateX(3px);
 }
 
-/* ASPの公式バナー(画像は拡大縮小しない) */
-.service-card__banner {
+/* ASPの公式テキスト広告(普通の文字リンクのまま、大きさと位置だけ親側で整える) */
+.service-card__ad {
   margin-top: 18px;
+  padding: 8px 0;
+  font-size: 17px;
+  font-weight: 700;
   text-align: center;
-}
-
-.service-card__banner a {
-  display: inline-block;
-}
-
-.service-card__banner img {
-  display: block;
+  text-wrap: balance;
 }
 
 .cta__note {
