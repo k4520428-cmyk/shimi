@@ -67,8 +67,6 @@ const CONFIG = {
   servicesLead: '気になる仕事が見つかったら、{job}向けの転職サービスで求人を探したり、担当者に相談したりできます。',
   servicesNote: '※この欄のリンクには、広告（アフィリエイトリンク）が含まれることがあります。サービス内容は2026年11月時点の各公式サイトの記載にもとづきます。最新の内容・求人数・対応エリアは、各公式サイトでご確認ください。',
 
-  // CTAボタンの文言({service} はサービス名に置き換わります)
-  ctaButtonLabel: '{service}の公式サイトを見る',
   ctaNote: '登録・利用は無料です。まずは求人を見るだけでも大丈夫です。',
 
   // 選択肢をタップしてから次の質問へ進むまでの時間(ミリ秒)
@@ -146,12 +144,10 @@ const CONFIG = {
       },
       {
         name: 'ジョブメドレーエージェント 医師',
-        // ボタン文言の改行位置(任意)。単語の途中で切れないよう、行ごとに指定する(計測用の name は変えない)
-        ctaLines: ['ジョブメドレー', 'エージェント医師'],
         // サービス名見出しの改行位置(1行に収まらない長い名前だけ指定)
         nameLines: ['ジョブメドレー', 'エージェント 医師'],
         operator: 'RM CAREER Co., Ltd.',
-        url: 'https://dr-agent.job-medley.com/register/?utm_source=at&utm_medium=affiliate&utm_campaign=dr_reg_sp_at&route_no=6594&affnmsid=9709ae4fb121756c48dfe17435dd87bde8eaf04a',
+        url: 'https://dr-agent.job-medley.com/register/',
         summary: '医師のための転職サポートを行う、ジョブメドレーのエージェントサービスです。',
         points: [
           '基本情報を登録したあと、希望条件を入力して転職サポートを申し込めます。',
@@ -234,8 +230,8 @@ const CONFIG = {
       {
         name: 'ジョブメドレー',
         operator: 'MEDLEY, INC.',
-        // ★公式LPにASP(macbee)のUTMが付いたURL(ASPのクリック計測用リンクかは未確認)。pixelなし。ASP承認・確認後にS-02で広告リンクへ差し替える
-        url: 'https://job-medley.com/lp/ans/18011/sp/?utm_source=macbee&utm_medium=cpa&utm_campaign=ans_macbee',
+        // ★公式LPのURL(アフィリエイトではない・pixelなし)
+        url: 'https://job-medley.com/lp/ans/18011/sp/',
         summary: '看護師・准看護師が、求人を探したり転職の相談をしたりできる、ジョブメドレーの看護師向けサービスです。',
         points: [
           '正職員・契約職員・パート・バイト・業務委託など、希望の働き方を選んで登録できます。',
@@ -881,7 +877,7 @@ function buildServiceCard(service) {
       result_type: tracking.type,
     });
   };
-  card.append(service.adCode ? buildAdCode(service, trackClick) : buildCtaButton(service, vars, trackClick));
+  card.append(service.adCode ? buildAdCode(service, trackClick) : buildTextLink(service, trackClick));
   // アフィリエイト計測用の1x1画像(service.pixel がある場合のみ)
   if (service.pixel) {
     const pixel = createEl('img');
@@ -903,48 +899,37 @@ function buildServiceCard(service) {
 function buildAdCode(service, trackClick) {
   const box = createEl('div', 'service-card__ad');
   box.innerHTML = service.adCode;
-  // 案内の文字は a タグの外に置く
-  box.prepend(createEl('p', 'service-card__ad-lead', '▼ 公式サイトはこちら'));
   const link = box.querySelector('a');
   link.target = '_blank';
   link.relList.add('sponsored', 'noopener');
+  return finishLinkBox(box, trackClick);
+}
+
+// 広告ではないサービスの文字リンク(文言はサービス名)
+function buildTextLink(service, trackClick) {
+  const box = createEl('div', 'service-card__ad');
+  const link = createEl('a');
+  link.href = service.url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  if (service.nameLines) {
+    // 長い名前は行ごとのブロックにして、単語の途中で折り返さない
+    service.nameLines.forEach((line) => link.append(createEl('span', 'service-card__name-line', line)));
+    link.setAttribute('aria-label', service.name);
+  } else {
+    link.textContent = service.name;
+  }
+  box.append(link);
+  return finishLinkBox(box, trackClick);
+}
+
+// 案内の文字(a タグの外)を足して、クリックを親要素で計測する
+function finishLinkBox(box, trackClick) {
+  box.prepend(createEl('p', 'service-card__ad-lead', '▼ 公式サイトはこちら'));
   box.addEventListener('click', (event) => {
     if (event.target.closest('a')) trackClick();
   });
   return box;
-}
-
-// 自作のCTAボタン
-function buildCtaButton(service, vars, trackClick) {
-  const link = createEl('a', 'btn btn--cta');
-  link.href = service.url;
-  link.target = '_blank';
-  link.rel = 'noopener sponsored';
-  link.addEventListener('click', trackClick);
-  // 「サービス名に」と「無料登録する」を途中で切れない塊にして、折り返し位置をそこに限定する
-  const label = createEl('span', 'btn__label');
-  const fullLabel = fillText(CONFIG.ctaButtonLabel, vars);
-  const headLabel = fillText(CONFIG.ctaButtonLabel.split('}')[0] + '}', vars) + (CONFIG.ctaButtonLabel.charAt(CONFIG.ctaButtonLabel.indexOf('}') + 1) || '');
-  if (service.ctaLines && fullLabel.startsWith(headLabel) && headLabel !== fullLabel) {
-    // 改行位置の指定あり:サービス名を行ごとのブロックにし、助詞「に」は最後の行に付ける
-    const particle = headLabel.slice(service.name.length);
-    service.ctaLines.forEach((line, i) => {
-      const last = i === service.ctaLines.length - 1;
-      label.append(createEl('span', 'btn__label-part btn__label-line', last ? line + particle : line));
-    });
-    label.append(createEl('span', 'btn__label-part', fullLabel.slice(headLabel.length)));
-    link.setAttribute('aria-label', fullLabel);
-  } else if (fullLabel.startsWith(headLabel) && headLabel !== fullLabel) {
-    label.append(createEl('span', 'btn__label-part', headLabel));
-    label.append(createEl('span', 'btn__label-part', fullLabel.slice(headLabel.length)));
-  } else {
-    label.append(fullLabel);
-  }
-  link.append(label);
-  const arrow = createEl('span', 'btn__arrow', '→');
-  arrow.setAttribute('aria-hidden', 'true');
-  link.append(arrow);
-  return link;
 }
 
 // 結果を表示する
