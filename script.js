@@ -192,10 +192,9 @@ const CONFIG = {
       },
       {
         name: 'アポプラス薬剤師',
-        ctaLines: ['アポプラス薬剤師'],
         operator: 'アポプラスキャリア株式会社',
-        url: 'https://px.a8.net/svt/ejp?a8mat=4BGOWO+1PX8BM+52EE+5YJRM',
-        pixel: 'https://www18.a8.net/0.gif?a8mat=4BGOWO+1PX8BM+52EE+5YJRM',
+        // ★A8.netの公式テキスト素材。文言も含めて1文字も変えない(url・pixel は使わない。計測用画像はコード内にある)
+        adCode: '<a href="https://px.a8.net/svt/ejp?a8mat=4BGOWO+1PX8BM+52EE+60H7M" rel="nofollow">アポプラス薬剤師</a>\n<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BGOWO+1PX8BM+52EE+60H7M" alt="">',
         summary: '薬剤師の資格を持つ人の正社員転職を支援する、全国対応の転職サポートサービスです。',
         points: [
           '東証プライム市場上場のクオールホールディングスのグループ会社が運営しています。',
