@@ -842,6 +842,7 @@ a {
 }
 
 .job-card__title {
+  margin: 0;
   font-size: 17px;
   font-weight: 700;
   color: var(--color-mint-deep);
