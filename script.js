@@ -904,6 +904,8 @@ function buildServiceCard(service) {
 function buildAdCode(service, trackClick) {
   const box = createEl('div', 'service-card__ad');
   box.innerHTML = service.adCode;
+  // 案内の文字は a タグの外に置く
+  box.prepend(createEl('p', 'service-card__ad-lead', '▼ 公式サイトはこちら'));
   const link = box.querySelector('a');
   link.target = '_blank';
   link.relList.add('sponsored', 'noopener');

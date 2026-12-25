@@ -702,6 +702,16 @@ a {
   text-wrap: balance;
 }
 
+.service-card__ad-lead {
+  font-size: 14px;
+  color: var(--color-text-sub);
+}
+
+/* 色はリンクと分かる青(下線はブラウザ標準) */
+.service-card__ad a {
+  color: #0B57D0;
+}
+
 .cta__note {
   margin-top: 10px;
   font-size: 13px;
