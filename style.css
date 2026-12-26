@@ -207,6 +207,16 @@ a {
   font-size: 18px;
 }
 
+/* 「診断をはじめる」の右の「>」(飾り。読み上げ対象外) */
+.start__arrow {
+  width: 9px;
+  height: 9px;
+  margin-left: 2px;
+  border-top: 2.5px solid currentColor;
+  border-right: 2.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
 .btn--ghost {
   background: var(--color-surface);
   color: var(--color-mint-deep);
