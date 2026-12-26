@@ -30,6 +30,9 @@
   --color-cta: #B44E5B;         /* CTAボタン(白文字でも読みやすい濃さ) */
   --color-cta-hover: #9E4350;
 
+  /* オレンジ(ボタン直前の「無料・約1分・登録不要」。太字の大きめ文字で使う) */
+  --color-orange: #CF6A17;
+
   /* 角丸・影 */
   --radius-lg: 24px;
   --radius-md: 16px;
@@ -304,27 +307,36 @@ a {
   display: inline-block;
 }
 
-.start__meta {
+/* ボタン直前のひとこと。両側の斜線(＼ ／)は飾りなので擬似要素で描く */
+.start__free {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin: 24px 0 28px;
-}
-
-.start__meta li {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  background: var(--color-bg);
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 500;
+  gap: 14px;
+  margin: 26px 0 14px;
 }
 
-.start__meta-icon {
-  color: var(--color-mint-deep);
+.start__free::before,
+.start__free::after {
+  content: "";
+  flex: none;
+  width: 2px;
+  height: 30px;
+  background: var(--color-text);
+  border-radius: 2px;
+  transform: rotate(-24deg);
+}
+
+.start__free::after {
+  transform: rotate(24deg);
+}
+
+.start__free-text {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--color-orange);
 }
 
 /* ---------- 8. 質問画面 ---------- */
