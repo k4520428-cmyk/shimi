@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <!-- 背景の装飾(やわらかい円) -->
@@ -135,7 +135,6 @@
         <!-- ① タイプ名 -->
         <div class="card result__hero">
           <p class="result__lead">あなたの診断結果</p>
-          <p class="result__job" id="result-job"></p>
           <div class="result__char">
             <img class="result__char-img" id="result-char-img" src="" width="160" height="160" alt="" decoding="async">
             <p class="result__char-name" id="result-char-name"></p>
@@ -154,7 +153,6 @@
         <div class="card result__section">
           <h3 class="result__heading">あなたの志向のバランス</h3>
           <div class="traits" id="result-traits"></div>
-          <p class="result__text traits__note" id="result-traits-note"></p>
         </div>
 
         <!-- ③ このタイプの特徴 -->
@@ -170,19 +168,20 @@
           <div class="job-list" id="result-jobs"></div>
         </div>
 
-        <!-- ⑤ おすすめサービス(職種ごとに1〜2社) -->
+        <!-- ⑤ 迷っている人への一言 -->
         <div class="card result__section">
-          <h3 class="result__heading" id="result-services-heading"></h3>
-          <p class="result__text" id="result-services-lead"></p>
-          <div class="service-list" id="result-services"></div>
-          <p class="service-note" id="result-services-note"></p>
-        </div>
-
-        <!-- ⑥ 迷っている人への一言 -->
-        <div class="card result__section result__message-card">
           <h3 class="result__heading">迷っているあなたへ</h3>
           <p class="result__message" id="result-message"></p>
         </div>
+
+        <!-- ⑥ おすすめサービス(職種ごとに3社。中身は script.js) -->
+        <section class="picks" id="result-services-section" aria-labelledby="result-services-heading">
+          <span class="picks__pr" id="result-services-pr" hidden>PR</span>
+          <h3 class="picks__heading" id="result-services-heading"><span>あなたにおすすめの</span><span>転職サービス<em id="result-services-count"></em></span></h3>
+          <p class="picks__kicker" id="result-services-kicker"></p>
+          <div id="result-services"></div>
+          <div id="result-services-notes"></div>
+        </section>
 
         <!-- もう一度診断する -->
         <!-- X(Twitter)でシェア(ページ下部) -->
@@ -210,6 +209,6 @@
     <small id="footer-copy"></small>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

@@ -495,16 +495,6 @@ a {
   color: var(--color-text-sub);
 }
 
-.result__job {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 2px 14px;
-  background: var(--color-pink-light);
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .result__type-name {
   margin-top: 12px;
   font-size: clamp(19px, 6vw, 28px);
@@ -588,15 +578,6 @@ a {
 }
 
 /* 迷っている人への一言 */
-.result__message-card {
-  background: var(--color-pink-light);
-  border-color: transparent;
-}
-
-.result__message-card .result__heading::before {
-  background: var(--color-pink);
-}
-
 .result__message {
   font-size: 15px;
 }
@@ -714,96 +695,6 @@ a {
   transform: translateX(3px);
 }
 
-/* ASPの公式テキスト広告(普通の文字リンクのまま、大きさと位置だけ親側で整える) */
-.service-card__ad {
-  margin-top: 18px;
-  padding: 8px 0;
-  font-size: 17px;
-  font-weight: 700;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.service-card__ad-lead {
-  font-size: 14px;
-  color: var(--color-text-sub);
-}
-
-/* 色はリンクと分かる青(下線はブラウザ標準) */
-.service-card__ad a {
-  color: #0B57D0;
-}
-
-.cta__note {
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--color-text-sub);
-}
-
-/* サービス紹介カード(結果画面) */
-.service-list {
-  display: grid;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.service-card {
-  padding: 22px 18px;
-  background: var(--color-surface);
-  border: 2px solid var(--color-pink-light);
-  border-radius: var(--radius-lg);
-}
-
-.service-card__name {
-  margin: 0;
-  font-size: 21px;
-  font-weight: 700;
-  color: #1F5A44;
-  background: #F2F8F3;
-  padding: 8px 12px;
-  border-radius: 12px;
-  line-height: 1.4;
-  font-feature-settings: "palt";
-  letter-spacing: -0.01em;
-  word-break: keep-all;
-}
-
-.service-card__name-line {
-  display: block;
-}
-
-@media (max-width: 380px) {
-  .service-card__name {
-    font-size: 19px;
-    padding: 8px 10px;
-  }
-}
-
-.service-card__operator {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--color-text-sub);
-}
-
-.service-card__summary {
-  margin-top: 12px;
-  font-size: 15px;
-}
-
-.service-card__points {
-  margin: 14px 0 18px;
-}
-
-.service-card .cta__note {
-  text-align: center;
-}
-
-.service-note {
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--color-text-sub);
-}
-
 /* 5段階で答える質問(選択肢の高さを少しだけ詰める) */
 .options--likert {
   gap: 10px;
@@ -865,10 +756,6 @@ a {
   background: var(--color-mint-deep);
 }
 
-.traits__note {
-  margin-top: 14px;
-}
-
 /* 資格を活かせる仕事 */
 .job-list {
   display: grid;
@@ -894,6 +781,7 @@ a {
   margin-top: 4px;
   font-size: 14px;
   line-height: 1.8;
+  white-space: pre-line;      /* 文言の \n で改行する */
 }
 
 /* X(Twitter)シェアボタン */
@@ -1195,3 +1083,100 @@ a {
 .result__char-img { display: block; width: 160px; height: 160px; margin: 0 auto; }
 .result__char-name { margin: 6px 0 0; font-size: 15px; font-weight: 700; color: var(--color-text); }
 .result__char-line { margin: 2px 0 0; font-size: 13px; color: var(--color-text-sub); }
+
+/* ---------- 14. 結果画面の見た目(濃い緑の帯・白いカード・黒い文字) ---------- */
+.app--result { padding-top: 0; padding-left: 0; padding-right: 0; }
+
+#screen-result { color: #111; }
+#screen-result .result { gap: 12px; padding-top: 12px; }
+#screen-result .card { margin: 0 12px; padding: 20px 14px; border: 1px solid #CFE5D7; border-radius: 8px; box-shadow: none; background: #fff; overflow: hidden; }
+
+/* 見出し：濃い緑の帯 */
+#screen-result .result__heading,
+#screen-result .result__lead { margin: -20px -14px 16px; padding: 10px 14px; background: var(--color-mint-deep); color: #fff; text-align: center; }
+#screen-result .result__heading::before { display: none; }
+#screen-result .result__lead { margin-bottom: 12px; }
+#screen-result .result__char { margin-top: 0; }
+
+/* 黒い文字 */
+#screen-result :is(.result__char-name, .result__char-line, .result__type-name, .trait__label, .trait__value, .job-card__title, .result__share-lead, .pr-notice, .disclaimer) { color: #111; }
+
+/* 直角に近い枠 */
+#screen-result .job-card { background: #fff; border: 1px solid #CFE5D7; border-radius: 4px; }
+#screen-result :is(.trait__bar, .trait__fill) { border-radius: 2px; }
+#screen-result .btn { border-radius: 8px; }
+#screen-result :is(.result__share, .result__retry, .pr-notice, .disclaimer) { padding-left: 16px; padding-right: 16px; }
+
+/* 志向の棒グラフ：タイプごとの色(トップの「あなたはどのキャラ？」と同じ色) */
+#screen-result[data-type="care"] { --tb-top: #E89AA0; --tb-other: #FBE8E5; --tb-track: #FEFAF9; }
+#screen-result[data-type="research"] { --tb-top: #665785; --tb-other: #ECE7F3; --tb-track: #FBFAFD; }
+#screen-result[data-type="system"] { --tb-top: #2673C8; --tb-other: #D6E8F8; --tb-track: #F8FBFE; }
+#screen-result[data-type="business"] { --tb-top: #E8853F; --tb-other: #FDEBD8; --tb-track: #FFFBF7; }
+#screen-result[data-type="teach"] { --tb-top: #F2C14E; --tb-other: #FFF4D6; --tb-track: #FFFDF6; }
+#screen-result[data-type="balance"] { --tb-top: #8DC26F; --tb-other: #E8F2EC; --tb-track: #F9FCFA; }
+#screen-result .trait__bar { background: var(--tb-track); box-shadow: inset 0 0 0 1px var(--tb-other); }
+#screen-result .trait__fill { background: var(--tb-other); }
+#screen-result .trait.is-top .trait__fill { background: var(--tb-top); }
+
+/* ---------- 15. おすすめの転職サービス(緑の欄) ---------- */
+/* 改行は script.js の「|」の位置だけ(keep-all + wbr)。1〜2文字だけの行を作らないため */
+.picks {
+  position: relative;
+  padding: 22px 15px 20px;
+  background: var(--color-mint-deep);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+
+.picks--pr { padding-top: 42px; }
+
+.picks__pr {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 1px 10px;
+  border: 2px solid #fff;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.picks__heading { margin: 2px 0 4px; text-align: center; font-size: 22px; font-weight: 700; line-height: 1.5; }
+.picks__heading span { display: inline-block; }
+.picks__heading em { margin-left: 4px; font-style: normal; font-size: 26px; color: #FFE14D; }
+.picks__kicker { text-align: center; font-size: 13px; }
+.picks__note { margin-top: 12px; padding: 0 4px; font-size: 12px; line-height: 1.6; }
+
+.pick-card { margin-top: 20px; padding: 18px 12px; background: #fff; border-radius: 8px; color: #111; }
+.pick-card:first-child { margin-top: 12px; }
+.pick-card__name { margin: 0; padding-bottom: 10px; border-bottom: 3px solid var(--color-mint-deep); font-size: 24px; font-weight: 700; line-height: 1.5; }
+.pick-card__operator { margin-top: 6px; font-size: 12px; color: var(--color-text-sub); }
+
+/* 公式バナー(320×50)。大きさはCSSで変えない。360px幅ではカードの内側の余白にはみ出す形で、縮小せずに中央に置く。
+   文字の大きさ0は、広告コード内の改行が余白になるのを防ぐため */
+.pick-card__banner { width: 320px; margin: 12px 0 0 calc(50% - 160px); font-size: 0; line-height: 0; white-space: nowrap; }
+
+.pick-card__features { margin-top: 14px; }
+.pick-card__features-head { padding: 5px; background: var(--color-mint-deep); border-radius: 6px; color: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; }
+.pick-card__feature-title { margin: 12px 0 4px; padding-bottom: 3px; border-bottom: 1px solid #CFE5D7; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.pick-card__feature-text { font-size: 13.5px; line-height: 1.75; }
+#screen-result[data-job="doctor"] .pick-card__feature-text { margin-top: 10px; }
+
+/* 「60秒で無料登録」。両側の斜線は飾り */
+.pick-card__call { position: relative; display: table; margin: 16px auto 4px; padding: 0 30px; text-align: center; font-size: 16px; line-height: 1.6; }
+.pick-card__call span { display: block; }
+.pick-card__call .pick-card__call-lead { font-size: 17px; font-weight: 700; color: #D66F26; }
+.pick-card__call::before,
+.pick-card__call::after { content: ""; position: absolute; top: 50%; width: 2px; height: 36px; margin-top: -18px; background: #111; }
+.pick-card__call::before { left: 10px; transform: rotate(-24deg); }
+.pick-card__call::after { right: 10px; transform: rotate(24deg); }
+
+/* 文字リンク。広告コードには手を加えず、親側で大きさ・位置・色を整える */
+.pick-card__link { max-width: 13em; margin: 0 auto; padding: 4px 0 6px; text-align: center; font-size: 18px; line-height: 1.6; }
+.pick-card__link a { color: #0B57D0; font-weight: 700; text-decoration: underline; }
