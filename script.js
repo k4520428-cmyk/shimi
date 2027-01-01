@@ -58,16 +58,37 @@ const CONFIG = {
     },
   },
 
-  // 結果画面「資格を活かせる仕事」の見出し・説明({job} は職種名に置き換わります)
-  jobsHeading: '{job}の資格を活かせる、あなた向きの仕事',
-  jobsLead: 'あなたの志向と相性がよい、{job}の国家資格を活かせる仕事の例です。職種名だけで決めず、実際の業務内容や働き方も確かめてみてください。',
+  // 結果画面「資格を活かせる仕事」の見出し・説明({job} は職種名に置き換わります。\n で改行)
+  jobsHeading: '{job}の資格を活かせる、\nあなた向きの仕事',
+  jobsLead: 'あなたの志向から見た仕事の例です。',
 
-  // 結果画面「おすすめサービス」の見出し・説明({job} は職種名に置き換わります)
-  servicesHeading: '{job}におすすめの転職サービス',
-  servicesLead: '気になる仕事が見つかったら、{job}向けの転職サービスで求人を探したり、担当者に相談したりできます。',
-  servicesNote: '※この欄のリンクには、広告（アフィリエイトリンク）が含まれることがあります。サービス内容は2026年11月時点の各公式サイトの記載にもとづきます。最新の内容・求人数・対応エリアは、各公式サイトでご確認ください。',
+  // 結果画面「おすすめの転職サービス」の欄(3職種共通)。見出しの「3社」の数は掲載数から自動で入ります
+  servicesKicker: '3社は|どのタイプにも|共通です。',
+  servicesCallLead: '60秒で無料登録',
+  servicesCallText: '▼公式サイトはこちら',
 
-  ctaNote: '登録・利用は無料です。まずは求人を見るだけでも大丈夫です。',
+  // 欄の職種別の設定
+  //   pr    : true のとき、欄の右上に「PR」の印を出す(広告リンクを含む職種は必ず true)
+  //   notes : 欄の下の注記(1要素=1段落)
+  //   order : タイプ別に並び順を変えるときだけ指定(services の番号。0が先頭)
+  servicesSection: {
+    doctor: {
+      pr: true,
+      notes: ['※ドクターキャストのリンクは広告です。\n※最新の内容は、各公式サイトでご確認ください。'],
+    },
+    pharmacist: {
+      pr: true,
+      notes: [
+        '※求人数は|2026年12月25日の|公式サイトの表示です。',
+        '※ファーマキャリアの|内容は|広告主の提供情報、|ファルマスタッフと|ヤクジョブの|特徴は|提供資料に|もとづきます|（2026年12月25日時点）。|最新の内容・|求人数・|対応エリアは、|各公式サイトで|ご確認ください。',
+      ],
+      order: { balance: [1, 0, 2] },
+    },
+    nurse: {
+      pr: false,
+      notes: ['※サービス内容は|2026年11月時点の|各公式サイトの|記載に|もとづきます。|最新の内容は、|各公式サイトで|ご確認ください。'],
+    },
+  },
 
   // 選択肢をタップしてから次の質問へ進むまでの時間(ミリ秒)
   // ハイライトを見せるための「間」です。短くしすぎると選択が見えません。
@@ -105,103 +126,105 @@ const CONFIG = {
   ],
 
   // ---------------------------------------------------------
-  // 紹介サービス(職種ごとに1〜2社)
+  // 紹介サービス(職種ごとに3社)
   // ▼ サービスの追加・削除・差し替えは、ここだけを編集してください。
-  //   並び順がそのまま結果画面の表示順になります。
-  //   name     : サービス名
-  //   operator : 運営会社
-  //   url      : リンク先(★現在は公式サイトのトップです。アフィリエイトリンクに差し替えてください)
-  //   adCode   : ASPの公式広告コード(任意。指定すると自作ボタンの代わりに表示し、url・pixel は使わない)
-  //   summary  : 一言での紹介
-  //   points   : 特徴(公式サイトに書かれている内容だけを書く。数値は変わりやすいので入れない)
+  //   並び順がそのまま結果画面の表示順になります(タイプ別の例外は servicesSection の order)。
+  //   name       : サービス名
+  //   trackName  : 計測に使う名前(任意。なければ name)
+  //   operator   : 運営会社
+  //   bannerCode : ASPの公式バナー広告コード(任意。社名の下に表示)
+  //   adCode     : ASPの公式テキスト広告コード(指定すると url・linkText は使わない)
+  //   url        : 公式サイトのURL(広告ではないサービス)
+  //   linkText   : url を使うときのリンクの文字
+  //   features   : 特徴の見出し(title)と本文(text)
+  //   adCodeAsIs : true のとき、広告コードの a タグに何も足さない(A8.net)。
+  //                なければ target と rel(sponsored noopener)だけを足し、別タブで開く(アクセストレード)
+  //   ※ bannerCode・adCode は改変禁止。1文字も変えないでください。
+  //   ※ 文言の中の「|」は改行してよい位置(画面には出ない)、\n は必ず改行する位置です。
   // ---------------------------------------------------------
   services: {
     doctor: [
       {
         name: 'ドクターキャスト',
         operator: '株式会社メディカルキャスト',
-        // ★アクセストレードの公式テキスト広告コード。改変は禁止のため、1文字も変えない(url・pixel は使わない。計測用画像はコード内にある)
+        // ★公式バナー広告コード。1文字も変えない
+        bannerCode: '<a href="https://h.accesstrade.net/sp/cc?rk=0100mj4s00p2q1" rel="nofollow" referrerpolicy="no-referrer-when-downgrade"><img src="https://h.accesstrade.net/sp/rr?rk=0100mj4s00p2q1" alt="" border="0" width="320" height="50"></a>',
+        // ★公式テキスト広告コード。1文字も変えない(計測用画像はコード内にある)
         adCode: '<a href="https://h.accesstrade.net/sp/cc?rk=0100923h00p2q1" rel="nofollow" referrerpolicy="no-referrer-when-downgrade">ドクターキャスト<img src="https://h.accesstrade.net/sp/rr?rk=0100923h00p2q1" width="1" height="1" border="0" alt=""></a>',
-        summary: '医師の転職・求人・募集を扱う、医師向けの求人サイトです。',
-        points: [
-          '医師登録をすると、求人を紹介してもらえます。',
-          '条件を指定して、自分で求人を検索することもできます。',
-          '非公開求人も取り扱っています。',
-          '民間・公立病院だけでなく、クリニックや老健、へき地・離島の求人にも対応しています。',
+        features: [
+          { title: '①国内最大級の|求人数', text: '非公開求人 |38,000件以上の|求人数で|全国の|医療機関が対象' },
+          { title: '②医師の|転職支援20年の|実績', text: '医療についての|知識や|経験が豊富な|医師専門の|キャリアコンサルタントが|サポート' },
+          { title: '③様々な|ニーズに対応', text: '民間・|公立病院だけでなく|クリニックや|老健\nへき地・|離島にも強い' },
         ],
       },
       {
         name: '医師転職ドットコム',
         operator: '株式会社メディウェル',
-        // ★アフィリエイト(A8.net)申請中のため、承認までは公式の申込フォーム（公式トップは障害中のため）。承認後にアフィリエイトリンクと計測用pixelへ差し替える
+        // 公式サイトのURL(アフィリエイトではない)
         url: 'https://epilogi.dr-10.com/profile/',
-        summary: '転職を考え始めた医師が、キャリア相談から求人紹介まで受けられる転職支援サービスです。',
-        points: [
-          'キャリア相談から入職前後のフォローまで、すべて無料です。',
-          '条件交渉や面接日程の調整などは、専任コンサルタントが行います。',
-          '転職しない選択肢も含めて、キャリアの相談ができます。',
+        linkText: '医師転職ドットコム',
+        features: [
+          { title: '①相談から|入職後まで|無料', text: 'キャリア相談から|入職前後の|フォローまで、|費用は|かかりません' },
+          { title: '②交渉や|日程調整を|任せられる', text: '条件交渉や|面接の|日程調整は、|専任の|コンサルタントが|行います' },
+          { title: '③転職しない|相談も|できる', text: '今の職場に|残る選択も|含めて、|キャリアを|相談できます' },
         ],
       },
       {
-        name: 'ジョブメドレーエージェント 医師',
-        // サービス名見出しの改行位置(1行に収まらない長い名前だけ指定)
-        nameLines: ['ジョブメドレー', 'エージェント 医師'],
+        name: 'ジョブメドレー\nエージェント 医師',
+        // 計測の名前(service_click の service_name)。過去の数字と続けて見られるように、表示名を変えても変えない
+        trackName: 'ジョブメドレーエージェント 医師',
         operator: 'RM CAREER Co., Ltd.',
+        // 公式サイトのURL(アフィリエイトではない)
         url: 'https://dr-agent.job-medley.com/register/',
-        summary: '医師のための転職サポートを行う、ジョブメドレーのエージェントサービスです。',
-        points: [
-          '基本情報を登録したあと、希望条件を入力して転職サポートを申し込めます。',
-          '登録した希望条件にもとづいた求人メールが届きます。',
-          '保有資格や希望を確認したうえで、希望に合った求人を紹介してもらえます。',
+        linkText: 'ジョブメドレー\nエージェント 医師',
+        features: [
+          { title: '①希望に合う|求人を紹介', text: '保有資格や|希望を|確認したうえで、|希望に合った|求人を|紹介してもらえます' },
+          { title: '②交渉や|日程調整を|任せられる', text: '条件交渉や、|見学・面接の|日程調整を|任せられます' },
+          { title: '③相談は|登録無料', text: 'キャリアアドバイザーへの|相談は、|無料の|登録で|始められます' },
         ],
       },
     ],
     pharmacist: [
       {
-        name: 'ファーマキャリア(正社員)',
-        nameLines: ['ファーマキャリア', '(正社員)'],
+        name: 'ファーマキャリア',
+        // 計測の名前(service_click の service_name)。過去の数字と続けて見られるように、表示名を変えても変えない
+        trackName: 'ファーマキャリア(正社員)',
         operator: 'エニーキャリア株式会社',
-        // ★アクセストレードの公式テキスト広告コード。改変は禁止のため、1文字も変えない(url・pixel は使わない。計測用画像はコード内にある)
+        // ★公式バナー広告コード。1文字も変えない
+        bannerCode: '<a href="https://h.accesstrade.net/sp/cc?rk=0100q2hu00p2q1" rel="nofollow" referrerpolicy="no-referrer-when-downgrade"><img src="https://h.accesstrade.net/sp/rr?rk=0100q2hu00p2q1" alt="ファーマキャリア（正社員）" border="0" width="320" height="50"></a>',
+        // ★公式テキスト広告コード。1文字も変えない(計測用画像はコード内にある)
         adCode: '<a href="https://h.accesstrade.net/sp/cc?rk=0100q2hz00p2q1" rel="nofollow" referrerpolicy="no-referrer-when-downgrade">薬剤師の転職サービス【ファーマキャリア】<img src="https://h.accesstrade.net/sp/rr?rk=0100q2hz00p2q1" width="1" height="1" border="0" alt=""></a>',
-        summary: '薬剤師専門の転職支援サービスで、希望に合った求人を提案してもらえます。',
-        points: [
-          '大手で実績を上げてきたトップコンサルタントを中心に、一人ひとりにあった求人を提案し、内定まで導いてくれます。',
-          '転職サービスのセカンドオピニオンとして使う人も多いサービスです。',
-          '希望雇用形態を正社員として登録できます。',
-          '完全無料で利用できます。',
-          '厚生労働大臣許可の有料職業紹介事業として運営されています。',
+        features: [
+          { title: '①オーダーメイド求人', text: 'すでにある|求人を|紹介するのでは|なく、|希望条件に|合わせて|オーダーメイドで|求人を|作成するため、|他では|見つからない|条件で|転職できる|可能性あり！' },
+          { title: '②コンサルタントの|質の高さ', text: '大手人材紹介会社で|売上トップだった|コンサルタントを|中心に|立ち上げ、|薬剤師専門の|コンサルタントを|育成し|続けている' },
+          { title: '③担当人数を|あえて限定', text: '1人の|コンサルタントが|受け持つ|人数を|限ることで|サポート時間を|確保し、|一人ひとりを|丁寧に|サポート' },
         ],
       },
       {
         name: 'ファルマスタッフ',
-        operator: '株式会社メディカルリソース(日本調剤グループ)',
-        // ★A8.netの「自由テキスト」広告コード。書き換えてよいのはリンクの文言だけ(url・pixel は使わない。計測用画像はコード内にある)
         // A8の素材は a タグにも何も足さず、そのまま表示する(同じタブで開く)
         adCodeAsIs: true,
+        operator: '株式会社|メディカルリソース|（日本調剤グループ）',
+        // ★公式バナー広告コード。1文字も変えない
+        bannerCode: '<a href="https://px.a8.net/svt/ejp?a8mat=4BIH3C+ETGK7E+276A+67C4H" rel="nofollow">\n<img border="0" width="320" height="50" alt="" src="https://www23.a8.net/svt/bgt?aid=261202440896&wid=008&eno=01&mid=s00000010261001042000&mc=1"></a>\n<img border="0" width="1" height="1" src="https://www15.a8.net/0.gif?a8mat=4BIH3C+ETGK7E+276A+67C4H" alt="">',
+        // ★公式テキスト広告コード。1文字も変えない(計測用画像はコード内にある)
         adCode: '<a href="https://px.a8.net/svt/ejp?a8mat=4BIH3C+ETGK7E+276A+5ZEMQ" rel="nofollow">薬剤師の転職サービス【ファルマスタッフ】</a>\n<img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIH3C+ETGK7E+276A+5ZEMQ" alt="">',
-        summary: '調剤薬局を運営する日本調剤グループの、薬剤師専門の求人・転職支援サービスです。',
-        points: [
-          '全国に支店があり、支店での相談のほか、電話・メール・Webでも相談できます。',
-          '必要書類の作成、面接日時の調整、給与や休日の条件交渉までコンサルタントが支援します。',
-          '転職後のフォローがあり、正社員のほか派遣の求人も扱っています。',
-          '日本調剤の教育ノウハウを活かした教育サービスを提供しています。',
-          '求職者は無料で利用できます。',
+        features: [
+          { title: '①情報力と|ミスマッチ軽減', text: 'コンサルタントができる限り紹介先を訪問し、\n人員構成や利用機材などリアルな情報を確認' },
+          { title: '②手厚い|選考サポートと|安心感', text: '過去の|データに|基づいた|面接・|書類対策は|もちろん、|ご希望や|企業の|状況に応じ、|面接同席も|実施' },
+          { title: '③幅広い|選択肢と|キャリアチェンジ支援', text: '調剤薬局や|病院、|企業など|幅広い|求人を|扱っており、|20代〜50代まで|世代を|問わず|サポート可能' },
         ],
       },
       {
-        name: 'アポプラス薬剤師',
-        operator: 'アポプラスキャリア株式会社',
-        // ★A8.netの公式テキスト素材。文言も含めて1文字も変えない(url・pixel は使わない。計測用画像はコード内にある)
-        // A8の素材は a タグにも何も足さず、そのまま表示する(同じタブで開く)
-        adCodeAsIs: true,
-        adCode: '<a href="https://px.a8.net/svt/ejp?a8mat=4BGOWO+1PX8BM+52EE+60H7M" rel="nofollow">アポプラス薬剤師</a>\n<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BGOWO+1PX8BM+52EE+60H7M" alt="">',
-        summary: '薬剤師の資格を持つ人の正社員転職を支援する、全国対応の転職サポートサービスです。',
-        points: [
-          '東証プライム市場上場のクオールホールディングスのグループ会社が運営しています。',
-          '希望条件だけでなく、価値観や相性もふまえて求人を提案してもらえます。',
-          '地域の特性を把握した薬剤師専任のコンサルタントが、全国でサポートします。',
-          '応募から面接、就業条件の交渉まで、企業とのやりとりをコンサルタントが行います。',
-          '登録すると、Webに公開していない求人も紹介してもらえます。',
+        name: 'ヤクジョブ',
+        operator: 'クラシス株式会社',
+        // 公式サイトのURL(アフィリエイトではない)
+        url: 'https://yaku-job.com/',
+        linkText: '薬剤師の転職サービス【ヤクジョブ】',
+        features: [
+          { title: '①業界最多級の|求人数', text: '調剤薬局・|ドラックストアから|病院・|製薬会社まで|7,000社・|52,000件以上' },
+          { title: '②企業訪問|レポート', text: '担当|コーディネーターが|職場を|直接訪問して|責任者の人柄・|職場の繁忙度・|スタッフの|定着率を確認' },
+          { title: '③利用満足度|94.9%|（自社調べ）', text: '業界歴|30年！|10人に9人は|満足している|薬剤師特化型の|転職サービス' },
         ],
       },
     ],
@@ -209,39 +232,37 @@ const CONFIG = {
       {
         name: 'ナース専科 転職',
         operator: '株式会社エス・エム・エス',
+        // 公式サイトのURL(アフィリエイトではない)
         url: 'https://tenshoku.nurse-senka.com/',
-        summary: '就職情報誌・看護専門誌から始まった「ナース専科」の、看護師のための転職支援サービスです。',
-        points: [
-          '希望エリア専任のキャリアパートナーが電話で希望条件を聞き取ります。メールやLINEでのやり取りもできます。',
-          'キャリアパートナーは地域担当制・チーム制で、臨床経験のある看護師も在籍しています。',
-          '書類の添削や面接対策のほか、面接日程の調整や給与・勤務条件の交渉を代行します。',
-          '退職交渉の相談や入職後のアフターフォローまで、すべてのサービスを無料で利用できます。',
-          '運営会社が「医療分野における適正な有料職業紹介事業者」に認定されています。',
+        linkText: '看護師の転職サービス【ナース専科 転職】',
+        features: [
+          { title: '①求人数は|業界最大級', text: '病院だけでなく、|クリニックや施設、|訪問看護など、|幅広い職場から|探せます' },
+          { title: '②LINEで|やり取り可能', text: '忙しくて|頻繁に|電話に出れない方も|LINEで|気軽に|やり取りできます' },
+          { title: '③応募から|条件交渉までの|支援', text: '書類の添削や|面接対策のほか、|面接日程の調整や|給与・|勤務条件の|交渉を|代行します' },
         ],
       },
       {
         name: 'ナースではたらこ',
         operator: 'ディップ株式会社',
-        // ★公式サイトのURL(アフィリエイトではない・pixelなし)。A8.netは未提携(2026-12-03時点)。提携後にS-02で広告リンクへ差し替える
+        // 公式サイトのURL(アフィリエイトではない)
         url: 'https://www.hatarako.net/agent/nurse/index.html',
-        summary: '看護師の転職を専門に支えるサポートサービスで、全国の求人から合う職場を紹介してもらえます。',
-        points: [
-          '求人票だけでは分かりにくい職場の情報も集めて伝えてもらえます。',
-          '初めての転職や久しぶりの転職でも、履歴書の書き方や面接の対策を相談できます。',
-          'Webには公開していない求人も紹介してもらえます。',
+        linkText: '看護師の転職サービス【ナースではたらこ】',
+        features: [
+          { title: '①「非公開求人」も|紹介', text: 'Webに|公開されていない|最新の|人気求人を|登録者限定で紹介' },
+          { title: '②東証プライム|上場企業が運営', text: 'バイトルなどで|おなじみの|上場企業で、|総合求人情報ポータルの|老舗である|ディップ株式会社が|運営' },
+          { title: '③日本最大級の|医療機関情報を|掲載', text: '全国各地の|医療機関情報を|網羅。|日本最大級、|看護師さん専門の|転職・|求人サービス' },
         ],
       },
       {
-        name: 'ジョブメドレー',
-        operator: 'MEDLEY, INC.',
-        // ★公式LPのURL(アフィリエイトではない・pixelなし)
-        url: 'https://job-medley.com/lp/ans/18011/sp/',
-        summary: '看護師・准看護師が、求人を探したり転職の相談をしたりできる、ジョブメドレーの看護師向けサービスです。',
-        points: [
-          '正職員・契約職員・パート・バイト・業務委託など、希望の働き方を選んで登録できます。',
-          '事業所からスカウトが届く仕組みがあります。',
-          '都道府県や通勤時間、雇用形態、給与などの条件で、自分で求人を検索できます。',
-          'LINEを使った求人検索や、質問に答えて条件の提案を受ける機能もあります。',
+        name: 'レバウェル看護',
+        operator: 'レバウェル株式会社',
+        // 公式サイトのURL(アフィリエイトではない)
+        url: 'https://kango-oshigoto.jp/',
+        linkText: '看護師の転職サービス【レバウェル看護】',
+        features: [
+          { title: '①看護師求人の数は|6万件以上', text: '豊富な|看護師求人の中から|希望する|労働条件に合った|求人だけを紹介' },
+          { title: '②職場の詳しい話から|面接対策も|受けられる', text: '職場環境の|情報提供や、|過去の面接をもとに|履歴書の添削、|模擬面接、|面接の日程調整など|すべて無料で|受けられる' },
+          { title: '③アドバイザーへの|連絡は|LINEでもOK', text: 'ヒアリング後の|連絡は|LINEやメール、|ショートメッセージ|などから選べる' },
         ],
       },
     ],
@@ -293,6 +314,7 @@ const QUESTIONS = [
    ---------------------------------------------------------
    キーは CONFIG.traits と同じです(いちばん強い志向 = タイプ)。
      name        : タイプ名
+     heading     : 見出しの改行位置を指定するタイプだけ(「|」で改行してよい)
      catchCopy   : タイプ名の下に出る一言
      features    : このタイプの特徴(1要素=1段落)
      jobs        : 職種ごとの「資格を活かせる仕事」
@@ -300,7 +322,8 @@ const QUESTIONS = [
                      desc  : 一言説明(必要な経験や追加資格があれば書く)
                    ※ 結果画面では上から順に表示します。
                      2番目に強い志向のタイプからも、上から2つを「こちらも相性がよい仕事」として表示します。
-     message     : 迷っている人への一言
+     message     : 迷っている人への一言(職種で変えるときは messageByJob)
+   ※ \u2060 は、語の途中で改行させないための見えない文字です。
    ========================================================= */
 const RESULTS = {
   care: {
@@ -313,9 +336,9 @@ const RESULTS = {
     },
     catchCopy: '「ありがとう」が、いちばんの原動力。',
     features: [
-      '患者さんや利用者さんと向き合い、その人の暮らしまで想像しながら関われるタイプです。',
-      '検査値や処方だけでなく、表情や言葉の端から変化に気づける観察力があります。',
-      '一度きりの対応より、継続して関わり、信頼関係を育てていく働き方で力を発揮します。',
+      '患者さんや利用者さんの暮らしまで考えて関われるタイプです。',
+      '表情や言葉の端から変化に気づく観察力があります。',
+      '継続して関わり、信頼を育てる働き方で力を発揮します。',
     ],
     jobs: {
       doctor: [
@@ -352,9 +375,9 @@ const RESULTS = {
     },
     catchCopy: '「なぜ?」を突きつめて、専門性を武器に。',
     features: [
-      '新しい知見を自分で確かめ、理解できるまで掘り下げられるタイプです。',
-      'ひとつの領域を深めることにやりがいを感じ、専門家として頼られることで力を発揮します。',
-      'エビデンスにもとづいて考える姿勢は、臨床でも企業でも評価されやすい強みです。',
+      '新しい知見を自分で確かめ、深く掘り下げるタイプです。',
+      '専門を深めることがやりがいで、頼られると力を発揮します。',
+      'エビデンスにもとづいて考える姿勢が強みです。',
     ],
     jobs: {
       doctor: [
@@ -378,7 +401,7 @@ const RESULTS = {
         { title: '急性期病院の看護師(救急・ICU・手術室など)', desc: '重症度の高い患者さんや高度な治療に関わり、判断力と専門的な技術を磨けます。' },
       ],
     },
-    message: '専門性を深めたい気持ちは、数年後の選択肢を大きく広げてくれます。どの領域を、どんな環境で深めたいのか。まずは道筋を知ることから始めてみましょう。',
+    message: '「もっと知りたい」という気持ちは、大切な強みです。あなたがいちばん深めたいことは、何ですか。あせらず考えてみましょう。',
   },
 
   system: {
@@ -391,9 +414,9 @@ const RESULTS = {
     },
     catchCopy: '一人を診る力で、たくさんの人を守る。',
     features: [
-      '目の前の一人だけでなく、その背景にある組織や地域、制度に目が向くタイプです。',
-      'ルールや流れを整えて、みんなが働きやすく、安全な状態をつくることが得意です。',
-      '臨床で得た経験を「仕組み」に変えることで、より多くの人の健康に関われます。',
+      '目の前の一人の背景にある組織や地域、制度にも目が向くタイプです。',
+      'ルールや流れを整え、働きやすく安全な状態をつくるのが得意です。',
+      '臨床の経験を「仕組み」に変え、より多くの人の健康に関われます。',
     ],
     jobs: {
       doctor: [
@@ -405,10 +428,8 @@ const RESULTS = {
       ],
       pharmacist: [
         { title: '行政薬剤師(保健所・都道府県など)', desc: '薬局や医薬品販売業の監視・指導、食品衛生や環境衛生の業務などを担います。' },
-        { title: '麻薬取締官', desc: '厚生労働省の職員(国家公務員)として、薬物犯罪の捜査や麻薬などの適正な流通の監督を行います。採用は不定期で若干名です。' },
         { title: '医薬品の審査・安全対策(PMDAなど)', desc: '新薬などの承認審査や、市販後の安全対策に関わります。' },
         { title: '製薬企業の品質保証・薬事', desc: '医薬品の品質を守る仕組みや、承認申請・法令対応を担います。' },
-        { title: '学校薬剤師', desc: '学校の飲み水や空気などの環境衛生を確認し、薬物乱用防止の教育にも関わります(非常勤で、薬局などの仕事と兼ねて担うのが一般的です)。' },
         { title: '調剤薬局の管理薬剤師', desc: '薬局の医薬品管理や法令の順守、スタッフの業務の流れづくりを担う、店舗の責任者です。' },
       ],
       nurse: [
@@ -424,6 +445,7 @@ const RESULTS = {
 
   business: {
     name: 'メディカルビジネス開拓者',
+    heading: 'メディカルビジネス|開拓者タイプ',
     character: {
       file: 'images/characters/business.svg',
       name: 'ファーストペンギン',
@@ -432,9 +454,9 @@ const RESULTS = {
     },
     catchCopy: '医療の知識を、新しい価値に変える。',
     features: [
-      '医療を「事業」や「サービス」としてもとらえられる、視野の広いタイプです。',
-      '成果が目に見える環境や、新しいことに挑戦できる環境でやる気が高まります。',
-      '医療職の知識とビジネスの視点を両方持つ人材は、企業や医療機関の経営で求められています。',
+      '医療を「事業」や「サービス」としても見られるタイプです。',
+      '成果が見える環境や、新しい挑戦でや\u2060る\u2060気が高まります。',
+      '医療職の知識とビジネスの視点を、両方活かせるタイプです。',
     ],
     jobs: {
       doctor: [
@@ -447,16 +469,21 @@ const RESULTS = {
         { title: 'MR(医薬情報担当者)', desc: '製薬企業の立場から、医療機関に医薬品の情報を届けます。' },
         { title: '薬局のエリアマネージャー・本部職', desc: '複数店舗の運営や人材育成、店舗の数字の管理を担います。' },
         { title: '薬局の開業・経営', desc: '地域に必要とされる薬局を、自分で形にします。経営の知識も求められます。' },
-        { title: 'CRA(臨床開発モニター)', desc: '製薬企業やCROで、治験が計画どおりに進んでいるかを確認します。' },
+        { title: 'CRA(臨床開発モニター)', desc: '製薬企業や治験を受託する会社（CRO）で、治験が計画どおりに進んでいるかを確認します。' },
       ],
       nurse: [
         { title: '医療機器メーカーのクリニカルスペシャリスト', desc: '看護の経験を活かし、医療機器の使い方を医療現場に説明・支援します。' },
         { title: '美容クリニックの看護師', desc: '自由診療の現場で、カウンセリングや施術の補助を担います。接客の力も活かせます。' },
         { title: 'ヘルスケア企業の企画・営業職', desc: '看護の知識を活かし、医療・介護向けのサービスや商品を届けます。' },
-        { title: '訪問看護ステーションの管理者・開業', desc: '事業所の運営や採用、地域の医療機関との連携まで担います(管理者は、必要な知識と経験をもつ常勤の看護師・保健師が務めます)。' },
+        { title: '訪問看護ステーションの管\u2060理\u2060者\u2060・\u2060開\u2060業', desc: '事業所の運営や採用、地域の医療機関との連携まで担います(管理者は、必要な知識と経験をもつ常勤の看護師・保健師が務めます)。' },
       ],
     },
-    message: '病院や薬局の外にも、医療職の資格を活かせる場所はたくさんあります。ただ、企業への転職は求人の情報が限られがちです。まずは「どんな仕事があるのか」を知るところから始めてみましょう。',
+    message: '病院や薬局の外にも、医療職の資格を活かせる場所はたくさんあります。ただ、企業への転職は求人の情報が限られ\u2060が\u2060ちです。まずは「どんな仕事があるのか」を知るところから始めてみましょう。',
+    // 医師・看護師は1文目だけ変える
+    messageByJob: {
+      doctor: '病院やクリニックの外にも、医療職の資格を活かせる場所はたくさんあります。ただ、企業への転職は求人の情報が限られ\u2060が\u2060ちです。まずは「どんな仕事があるのか」を知るところから始めてみましょう。',
+      nurse: '病院やクリニックの外にも、医療職の資格を活かせる場所はたくさんあります。ただ、企業への転職は求人の情報が限られ\u2060が\u2060ちです。まずは「どんな仕事があるのか」を知るところから始めてみましょう。',
+    },
   },
 
   teach: {
@@ -469,28 +496,28 @@ const RESULTS = {
     },
     catchCopy: '知っていることを、伝わる言葉で届ける。',
     features: [
-      '難しい医療の話を、相手に合わせてわかりやすく伝えられるタイプです。',
-      '後輩の成長や、相手が「わかった」と言ってくれる瞬間にやりがいを感じます。',
-      '説明する力は、教育・情報提供・執筆など、臨床の外にも活かせる場が広い強みです。',
+      '難しい医療の話を、相手に合わせて伝えられるタイプです。',
+      '後輩の成長や、相手の「わかった」がやりがいです。',
+      '説明する力は、教育・情報提供・執筆など臨床の外でも活かせます。',
     ],
     jobs: {
       doctor: [
-        { title: 'MSL(メディカルサイエンスリエゾン)', desc: '製薬企業で、専門医などと最新の医学情報について学術的な意見交換を行います。' },
+        { title: 'MSL(メディカルサイエンスリ\u2060エ\u2060ゾ\u2060ン\u2060)', desc: '製薬企業で、専門医などと最新の医学情報について学術的な意見交換を行います。' },
         { title: '大学教員・研修医の指導医', desc: '診療と並行して、医学生や研修医の教育を担います。' },
         { title: '医療メディアの監修・執筆', desc: '一般の人に向けて、正しい医療情報を発信します。副業から始める人もいます。' },
-        { title: '健康相談・オンライン医療相談の医師', desc: '電話やチャットで、相談者の不安に寄り添いながら情報を伝えます。' },
+        { title: '健康相談・オンライン医療相\u2060談\u2060の\u2060医\u2060師', desc: '電話やチャットで、相談者の不安に寄り添いながら情報を伝えます。' },
       ],
       pharmacist: [
         { title: 'DI(医薬品情報)担当薬剤師', desc: '病院などで医薬品の情報を集めて整理し、医師や看護師からの問い合わせに答えます。' },
-        { title: '製薬企業のくすり相談窓口', desc: '医療者や患者さんからの、医薬品に関する問い合わせに対応します。' },
-        { title: 'MSL(メディカルサイエンスリエゾン)', desc: '製薬企業で、医療者と専門性の高い学術的な情報交換を行います。' },
+        { title: '製薬企業のくすり相談窓口', desc: '医療者や患者さんからの、医薬品に関する\n問い合わせに対応します。' },
+        { title: 'MSL(メディカルサイエンスリ\u2060エ\u2060ゾ\u2060ン\u2060)', desc: '製薬企業で、医療者と専門性の高い学術的な情報交換を行います。' },
         { title: 'メディカルライター', desc: '治験の文書や医療者向けの資料、一般向けの記事などを作成します。' },
       ],
       nurse: [
         { title: '看護教員(看護学校・大学)', desc: '看護学生の講義や実習の指導を担います(実務経験や所定の研修などが求められます)。' },
         { title: '病院の教育担当・臨床指導者', desc: '新人看護師の研修を企画し、現場で育成を担います。' },
         { title: '電話健康相談の看護師', desc: '保険会社や自治体の窓口などで、健康や受診の相談に応じます。' },
-        { title: '医療ライター・看護系メディアの編集', desc: '看護の経験を活かし、医療や健康の情報をわかりやすく発信します。' },
+        { title: '医療ライター・看護系メ\u2060デ\u2060ィ\u2060ア\u2060の\u2060編\u2060集', desc: '看護の経験を活かし、医療や健康の情報をわかりやすく発信します。' },
       ],
     },
     message: '伝える力は、目立たないけれど医療の質を支える大きな強みです。教える仕事や情報を届ける仕事は、臨床の経験があるからこそ説得力が生まれます。今の経験をどう活かせるか、一度整理してみましょう。',
@@ -498,6 +525,7 @@ const RESULTS = {
 
   balance: {
     name: 'ライフバランス・ナビゲーター',
+    heading: 'ライフバランス・|ナビゲータータイプ',
     character: {
       file: 'images/characters/balance.svg',
       name: 'マイペースガメ',
@@ -506,9 +534,9 @@ const RESULTS = {
     },
     catchCopy: '資格を活かして、無理なく長く。',
     features: [
-      '仕事も生活も大切にしながら、自分のペースで長く働き続けたいタイプです。',
-      '落ち着いた環境で、目の前の業務にていねいに取り組むことで力を発揮します。',
-      '医療職の資格は、働き方の選択肢が多いのが強み。条件を整えれば、無理なく専門性を活かせます。',
+      '仕事も生活も大切に、自分のペースで長く働きたいタイプです。',
+      '落ち着いた環境で、ていねいに取り組むと力を発揮します。',
+      '働き方の条件を整えながら、専門性を活かしていけます。',
     ],
     jobs: {
       doctor: [
@@ -521,8 +549,7 @@ const RESULTS = {
       pharmacist: [
         { title: '地域の調剤薬局の薬剤師', desc: '営業時間が決まっている薬局が多く、生活リズムを整えやすい働き方です。' },
         { title: 'ドラッグストアの薬剤師(調剤併設など)', desc: '勤務地の選択肢が多く、通いやすい職場を見つけやすいのが特徴です。' },
-        { title: '派遣薬剤師', desc: '働く期間や曜日、時間を選びやすい働き方です。派遣先は調剤薬局やドラッグストアが中心です(病院・診療所などでの調剤業務への派遣は、原則として法律で認められていません。紹介予定派遣などの例外があります)。' },
-        { title: '介護施設などに薬を届ける薬局の薬剤師', desc: '施設への調剤が中心で、夜間の急ぎの対応が少ない職場もあります。' },
+        { title: '派遣薬剤師', desc: '働く期間や曜日、時間を選びやすい働き方です。派遣先は調剤薬局やドラッグストアが中心です。' },
       ],
       nurse: [
         { title: 'クリニック(外来)の看護師', desc: '夜勤がなく、診療時間に合わせて働けることが多い職場です。' },
@@ -609,9 +636,17 @@ function createEl(tag, className, text) {
   return el;
 }
 
-// 配列の内容を <li> にして一覧へ入れる
-function renderList(listEl, items, vars) {
-  listEl.replaceChildren(...items.map((item) => createEl('li', '', fillText(item, vars))));
+// 改行位置つきの文言を入れる(「|」=改行してよい位置、\n=必ず改行する位置)
+function setPhrased(el, text) {
+  el.replaceChildren();
+  text.split('\n').forEach((line, i) => {
+    if (i) el.append(document.createElement('br'));
+    line.split('|').forEach((part, j) => {
+      if (j) el.append(document.createElement('wbr'));
+      el.append(part);
+    });
+  });
+  return el;
 }
 
 // 画面を切り替える(フェードイン)
@@ -619,6 +654,8 @@ function showScreen(name) {
   Object.entries(els.screens).forEach(([key, screen]) => {
     screen.classList.toggle('is-active', key === name);
   });
+  // 結果画面だけ、おすすめサービスの欄を画面の端まで広げるために左右の余白をなくす
+  $('app').classList.toggle('app--result', name === 'result');
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
@@ -657,7 +694,7 @@ function loadAnalytics() {
 //   question_view      : 各質問を表示した(どこで離脱したかを見るため)
 //   diagnosis_complete : 結果画面を表示した
 //   service_view       : 結果画面の「おすすめの転職サービス」欄が画面に入った(診断1回につき1度)
-//   service_click      : おすすめサービスのボタンを押した
+//   service_click      : おすすめサービスのリンクを押した(link_type は banner=バナー / text=文字リンク)
 //   share_click        : 「結果をXでシェアする」を押した
 //   diagnosis_retry    : 「もう一度診断する」を押した
 function track(eventName, params = {}) {
@@ -856,112 +893,106 @@ function buildJobCard(item) {
 
 // サービス紹介カードを作る(サービスごとに1枚)
 function buildServiceCard(service) {
-  const vars = { service: service.name };
-  const card = createEl('article', 'service-card');
-  const nameEl = createEl('h4', 'service-card__name');
-  if (service.nameLines) {
-    // 長い名前は行ごとのブロックにして折り返し位置をそろえる(読み上げは service.name のまま)
-    service.nameLines.forEach((line) => nameEl.append(createEl('span', 'service-card__name-line', line)));
-    nameEl.setAttribute('aria-label', service.name);
+  const card = createEl('article', 'pick-card');
+  card.append(setPhrased(createEl('h4', 'pick-card__name'), service.name));
+  card.append(setPhrased(createEl('p', 'pick-card__operator'), service.operator));
+
+  if (service.bannerCode) {
+    const banner = createEl('div', 'pick-card__banner');
+    insertAdCode(banner, service.bannerCode, service);
+    card.append(watchServiceClick(banner, service, 'banner'));
+  }
+
+  const features = createEl('div', 'pick-card__features');
+  features.append(createEl('p', 'pick-card__features-head', '特徴'));
+  service.features.forEach((item) => {
+    features.append(setPhrased(createEl('h5', 'pick-card__feature-title'), item.title));
+    features.append(setPhrased(createEl('p', 'pick-card__feature-text'), item.text));
+  });
+  card.append(features);
+
+  const call = createEl('p', 'pick-card__call');
+  call.append(createEl('span', 'pick-card__call-lead', CONFIG.servicesCallLead));
+  call.append(createEl('span', '', CONFIG.servicesCallText));
+  card.append(call);
+
+  const link = createEl('div', 'pick-card__link');
+  if (service.adCode) {
+    insertAdCode(link, service.adCode, service);
   } else {
-    nameEl.textContent = service.name;
+    const a = setPhrased(createEl('a'), service.linkText);
+    a.href = service.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    link.append(a);
   }
-  card.append(nameEl);
-  card.append(createEl('p', 'service-card__operator', `運営:${service.operator}`));
-  card.append(createEl('p', 'service-card__summary', service.summary));
-
-  const list = createEl('ul', 'check-list service-card__points');
-  renderList(list, service.points, vars);
-  card.append(list);
-
-  const trackClick = () => {
-    track('service_click', {
-      service_name: service.name,
-      job: tracking.job,
-      result_type: tracking.type,
-    });
-  };
-  card.append(service.adCode ? buildAdCode(service, trackClick) : buildTextLink(service, trackClick));
-  // アフィリエイト計測用の1x1画像(service.pixel がある場合のみ)
-  if (service.pixel) {
-    const pixel = createEl('img');
-    pixel.src = service.pixel;
-    pixel.width = 1;
-    pixel.height = 1;
-    pixel.alt = '';
-    pixel.setAttribute('aria-hidden', 'true');
-    pixel.style.border = '0';
-    card.append(pixel);
-  }
-
-  card.append(createEl('p', 'cta__note', CONFIG.ctaNote));
+  card.append(watchServiceClick(link, service, 'text'));
   return card;
 }
 
-// 公式広告コード。コードはそのまま入れる。adCodeAsIs でなければ、a タグに target と rel(sponsored noopener)だけを足す。
-// クリックの計測は親要素で拾う。
-function buildAdCode(service, trackClick) {
-  const box = createEl('div', 'service-card__ad');
-  box.innerHTML = service.adCode;
-  if (!service.adCodeAsIs) {
-    const link = box.querySelector('a');
-    link.target = '_blank';
-    link.relList.add('sponsored', 'noopener');
-  }
-  return finishLinkBox(box, trackClick);
-}
-
-// 広告ではないサービスの文字リンク(文言はサービス名)
-function buildTextLink(service, trackClick) {
-  const box = createEl('div', 'service-card__ad');
-  const link = createEl('a');
-  link.href = service.url;
+// 公式広告コードをそのまま入れる。adCodeAsIs でなければ、a タグに target と rel(sponsored noopener)だけを足す
+function insertAdCode(box, code, service) {
+  box.innerHTML = code;
+  if (service.adCodeAsIs) return;
+  const link = box.querySelector('a');
   link.target = '_blank';
-  link.rel = 'noopener';
-  if (service.nameLines) {
-    // 長い名前は行ごとのブロックにして、単語の途中で折り返さない
-    service.nameLines.forEach((line) => link.append(createEl('span', 'service-card__name-line', line)));
-    link.setAttribute('aria-label', service.name);
-  } else {
-    link.textContent = service.name;
-  }
-  box.append(link);
-  return finishLinkBox(box, trackClick);
+  link.relList.add('sponsored', 'noopener');
 }
 
-// 案内の文字(a タグの外)を足して、クリックを親要素で計測する
-function finishLinkBox(box, trackClick) {
-  box.prepend(createEl('p', 'service-card__ad-lead', '▼ 公式サイトはこちら'));
+// リンクのクリックを計測する。広告コードを書き換えないように、外側の要素で拾う
+function watchServiceClick(box, service, linkType) {
   box.addEventListener('click', (event) => {
-    if (event.target.closest('a')) trackClick();
+    if (!event.target.closest('a')) return;
+    track('service_click', {
+      service_name: service.trackName || service.name,
+      job: tracking.job,
+      result_type: tracking.type,
+      link_type: linkType,
+    });
   });
   return box;
+}
+
+// おすすめサービスの欄を作る
+function renderServices(job, type) {
+  const section = CONFIG.servicesSection[job];
+  const all = CONFIG.services[job];
+  const order = section.order && section.order[type];
+  const services = order ? order.map((index) => all[index]) : all;
+
+  $('result-services-section').classList.toggle('picks--pr', section.pr);
+  $('result-services-pr').hidden = !section.pr;
+  $('result-services-count').textContent = `${services.length}社`;
+  setPhrased($('result-services-kicker'), CONFIG.servicesKicker);
+  $('result-services').replaceChildren(...services.map(buildServiceCard));
+  $('result-services-notes').replaceChildren(
+    ...section.notes.map((note) => setPhrased(createEl('p', 'picks__note'), note))
+  );
 }
 
 // 結果を表示する
 function showResult() {
   const { type, subType, job, scores, maxScores } = calculateResult();
   const result = RESULTS[type];
-  const services = CONFIG.services[job];
   const vars = { job: CONFIG.jobs[job] };
   Object.assign(tracking, { job, type, subType });
+  // 色などをタイプ・職種で変えるための目印(style.css で使う)
+  els.screens.result.dataset.job = job;
+  els.screens.result.dataset.type = type;
 
   // ① タイプ名
-  $('result-job').textContent = `${CONFIG.jobs[job]}のあなたは…`;
-  // 「〇〇」と「タイプ」の間で折り返せるよう <wbr> を入れる
   const ch = result.character;
   const chImg = $('result-char-img');
   chImg.src = ch.file;
   chImg.alt = ch.alt;
   $('result-char-name').textContent = ch.name;
   $('result-char-line').textContent = `「${ch.line}」`;
-  $('result-type-name').replaceChildren(result.name, document.createElement('wbr'), 'タイプ');
+  // 「〇〇」と「タイプ」の間(heading があるタイプは「|」の位置)で折り返せるようにする
+  setPhrased($('result-type-name'), result.heading || `${result.name}|タイプ`);
   $('result-catch').textContent = result.catchCopy;
 
   // ② 志向のバランス
   $('result-traits').replaceChildren(...buildTraitChart(scores, maxScores, type));
-  $('result-traits-note').textContent =
-    `いちばん強いのは「${CONFIG.traits[type]}」、次に強いのは「${CONFIG.traits[subType]}」です。`;
 
   // ③ 特徴
   $('result-features').replaceChildren(
@@ -969,18 +1000,15 @@ function showResult() {
   );
 
   // ④ 資格を活かせる仕事(タイプ別 × 職種別)
-  $('result-jobs-heading').textContent = fillText(CONFIG.jobsHeading, vars);
+  setPhrased($('result-jobs-heading'), fillText(CONFIG.jobsHeading, vars));
   $('result-jobs-lead').textContent = fillText(CONFIG.jobsLead, vars);
   $('result-jobs').replaceChildren(...result.jobs[job].map(buildJobCard));
 
-  // ⑤ おすすめサービス(職種ごと)
-  $('result-services-heading').textContent = fillText(CONFIG.servicesHeading, vars);
-  $('result-services-lead').textContent = fillText(CONFIG.servicesLead, vars);
-  $('result-services').replaceChildren(...services.map(buildServiceCard));
-  $('result-services-note').textContent = CONFIG.servicesNote;
+  // ⑤ 迷っている人への一言
+  $('result-message').textContent = fillText((result.messageByJob && result.messageByJob[job]) || result.message, vars);
 
-  // ⑥ 迷っている人への一言
-  $('result-message').textContent = fillText(result.message, vars);
+  // ⑥ おすすめサービス(職種ごと)
+  renderServices(job, type);
 
   // X(Twitter)シェアボタン
   const shareUrl = buildShareUrl(
