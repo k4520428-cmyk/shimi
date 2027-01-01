@@ -137,7 +137,9 @@ const CONFIG = {
   //   url        : 公式サイトのURL(広告ではないサービス)
   //   linkText   : url を使うときのリンクの文字
   //   features   : 特徴の見出し(title)と本文(text)
-  //   ※ bannerCode・adCode は改変禁止。属性も足さずにそのまま表示します。
+  //   adCodeAsIs : true のとき、広告コードの a タグに何も足さない(A8.net)。
+  //                なければ target と rel(sponsored noopener)だけを足し、別タブで開く(アクセストレード)
+  //   ※ bannerCode・adCode は改変禁止。1文字も変えないでください。
   //   ※ 文言の中の「|」は改行してよい位置(画面には出ない)、\n は必ず改行する位置です。
   // ---------------------------------------------------------
   services: {
@@ -200,6 +202,8 @@ const CONFIG = {
       },
       {
         name: 'ファルマスタッフ',
+        // A8の素材は a タグにも何も足さず、そのまま表示する(同じタブで開く)
+        adCodeAsIs: true,
         operator: '株式会社|メディカルリソース|（日本調剤グループ）',
         // ★公式バナー広告コード。1文字も変えない
         bannerCode: '<a href="https://px.a8.net/svt/ejp?a8mat=4BIH3C+ETGK7E+276A+67C4H" rel="nofollow">\n<img border="0" width="320" height="50" alt="" src="https://www23.a8.net/svt/bgt?aid=261202440896&wid=008&eno=01&mid=s00000010261001042000&mc=1"></a>\n<img border="0" width="1" height="1" src="https://www15.a8.net/0.gif?a8mat=4BIH3C+ETGK7E+276A+67C4H" alt="">',
@@ -895,7 +899,7 @@ function buildServiceCard(service) {
 
   if (service.bannerCode) {
     const banner = createEl('div', 'pick-card__banner');
-    banner.innerHTML = service.bannerCode;
+    insertAdCode(banner, service.bannerCode, service);
     card.append(watchServiceClick(banner, service, 'banner'));
   }
 
@@ -914,7 +918,7 @@ function buildServiceCard(service) {
 
   const link = createEl('div', 'pick-card__link');
   if (service.adCode) {
-    link.innerHTML = service.adCode;
+    insertAdCode(link, service.adCode, service);
   } else {
     const a = setPhrased(createEl('a'), service.linkText);
     a.href = service.url;
@@ -924,6 +928,15 @@ function buildServiceCard(service) {
   }
   card.append(watchServiceClick(link, service, 'text'));
   return card;
+}
+
+// 公式広告コードをそのまま入れる。adCodeAsIs でなければ、a タグに target と rel(sponsored noopener)だけを足す
+function insertAdCode(box, code, service) {
+  box.innerHTML = code;
+  if (service.adCodeAsIs) return;
+  const link = box.querySelector('a');
+  link.target = '_blank';
+  link.relList.add('sponsored', 'noopener');
 }
 
 // リンクのクリックを計測する。広告コードを書き換えないように、外側の要素で拾う
